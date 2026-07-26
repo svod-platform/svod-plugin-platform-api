@@ -49,7 +49,7 @@ pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> 
         }
     };
     Json(ClientConfig {
-        link_check: airegistry_kernel::linkcheck::enabled(),
+        link_check: airegistry_kernel::linkcheck::enabled(&state),
         demo: state.demo_data(),
         version: env!("CARGO_PKG_VERSION").to_string(),
         instructions_url: or(&s.instructions_url, DEFAULT_INSTRUCTIONS_URL),

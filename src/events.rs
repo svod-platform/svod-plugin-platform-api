@@ -10,12 +10,18 @@ use airegistry_kernel::session::CurrentUser;
 
 /// Поток live-обновлений (SSE). Только для авторизованных (гость — 401).
 pub async fn events_stream(
+    axum::extract::State(state): axum::extract::State<airegistry_kernel::AppState>,
     CurrentUser(user): CurrentUser,
 ) -> ApiResult<Sse<impl Stream<Item = Result<SseEvent, Infallible>>>> {
     if user.is_guest() {
         return Err(AppError::Unauthorized);
     }
-    let rx = airegistry_kernel::events::subscribe();
+    // Шина — служба ЭТОГО приложения: раньше канал был общим на процесс, и
+    // подписчик одного продукта получал события другого.
+    let rx = state
+        .get::<airegistry_kernel::events::EventBus>()
+        .ok_or(AppError::NotFound)?
+        .subscribe();
     let stream = BroadcastStream::new(rx).filter_map(|res| {
         // Пропущенные из-за переполнения (Lagged) и несериализуемые события молча
         // отбрасываем — поток не должен падать из-за одного проблемного события.
