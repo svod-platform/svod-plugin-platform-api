@@ -37,9 +37,8 @@ const DEFAULT_SUPPORT_EMAIL: &str = "sraskutin@hse.ru";
     responses((status = 200, body = ClientConfig, description = "Клиентские настройки/фиче-флаги"))
 )]
 pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> {
-    let s = airegistry_plugin_settings::effective_settings(&state)
-        .await
-        .unwrap_or_default();
+    // Настройки — из снимка в реестре, а не вызовом в чужой плагин.
+    let s = airegistry_kernel::settings_snapshot::current(&state);
     let or = |v: &str, d: &str| {
         let t = v.trim();
         if t.is_empty() {
