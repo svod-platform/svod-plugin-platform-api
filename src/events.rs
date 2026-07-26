@@ -19,7 +19,7 @@ pub async fn events_stream(
     // Шина — служба ЭТОГО приложения: раньше канал был общим на процесс, и
     // подписчик одного продукта получал события другого.
     let rx = state
-        .get::<airegistry_kernel::events::EventBus>()
+        .get::<dyn airegistry_kernel::events::EventBus>()
         .ok_or(AppError::NotFound)?
         .subscribe();
     let stream = BroadcastStream::new(rx).filter_map(|res| {
