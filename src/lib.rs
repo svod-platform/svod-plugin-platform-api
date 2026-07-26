@@ -31,7 +31,8 @@ impl Plugin for PlatformApiPlugin {
             deps: &[],
             default_enabled: true,
             requires: &[],
-            provides: &["config", "schema", "events"],
+            provides: &[],
+            features: &["config", "schema", "events"],
         }
     }
 
