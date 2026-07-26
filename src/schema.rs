@@ -16,9 +16,13 @@ use airegistry_kernel::error::{ApiResult, AppError};
                    строит по ней форму карточки.",
     responses((status = 200, body = ObjectSchema), (status = 404))
 )]
-pub async fn get_schema() -> ApiResult<Json<ObjectSchema>> {
-    airegistry_kernel::domain::schema::schema()
-        .cloned()
-        .map(Json)
+pub async fn get_schema(
+    axum::extract::State(state): axum::extract::State<airegistry_kernel::AppState>,
+) -> ApiResult<Json<ObjectSchema>> {
+    // Схема — служба реестра: её кладёт туда продукт. Раньше бралась из
+    // глобала, из-за чего в одном процессе мог жить только один продукт.
+    state
+        .get::<ObjectSchema>()
+        .map(|s| Json((*s).clone()))
         .ok_or(AppError::NotFound)
 }

@@ -50,12 +50,12 @@ pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> 
     };
     Json(ClientConfig {
         link_check: airegistry_kernel::linkcheck::enabled(),
-        demo: airegistry_kernel::platform::demo_data(),
+        demo: state.demo_data(),
         version: env!("CARGO_PKG_VERSION").to_string(),
         instructions_url: or(&s.instructions_url, DEFAULT_INSTRUCTIONS_URL),
         support_email: or(&s.support_email, DEFAULT_SUPPORT_EMAIL),
         support_phone: s.support_phone.trim().to_string(),
         support_ext: s.support_ext.trim().to_string(),
-        plugins: airegistry_kernel::plugin::enabled_ids(),
+        plugins: state.enabled_plugins(),
     })
 }

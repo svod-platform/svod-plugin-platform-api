@@ -12,7 +12,7 @@ use airegistry_kernel::session::CurrentUser;
 pub async fn events_stream(
     CurrentUser(user): CurrentUser,
 ) -> ApiResult<Sse<impl Stream<Item = Result<SseEvent, Infallible>>>> {
-    if user.role.is_guest() {
+    if user.is_guest() {
         return Err(AppError::Unauthorized);
     }
     let rx = airegistry_kernel::events::subscribe();
