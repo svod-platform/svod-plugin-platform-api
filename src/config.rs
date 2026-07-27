@@ -3,7 +3,7 @@ use axum::Json;
 use axum::extract::State;
 use serde::Serialize;
 
-use airegistry_kernel::AppState;
+use svod_kernel::AppState;
 
 /// Публичные значения для фронта (флаги + редактируемые в админке ссылка/контакты).
 #[derive(Serialize, utoipa::ToSchema)]
@@ -38,7 +38,7 @@ const DEFAULT_SUPPORT_EMAIL: &str = "sraskutin@hse.ru";
 )]
 pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> {
     // Настройки — из снимка в реестре, а не вызовом в чужой плагин.
-    let s = airegistry_kernel::settings_snapshot::current(&state);
+    let s = svod_kernel::settings_snapshot::current(&state);
     let or = |v: &str, d: &str| {
         let t = v.trim();
         if t.is_empty() {
@@ -48,7 +48,7 @@ pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> 
         }
     };
     Json(ClientConfig {
-        link_check: airegistry_kernel::linkcheck::enabled(&state),
+        link_check: svod_kernel::linkcheck::enabled(&state),
         demo: state.demo_data(),
         version: env!("CARGO_PKG_VERSION").to_string(),
         instructions_url: or(&s.instructions_url, DEFAULT_INSTRUCTIONS_URL),

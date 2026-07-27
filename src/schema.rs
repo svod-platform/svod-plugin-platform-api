@@ -5,9 +5,9 @@
 //! поэтому эндпоинт в оболочке.
 use axum::Json;
 
-use airegistry_kernel::domain::schema::ObjectSchema;
+use svod_kernel::domain::schema::ObjectSchema;
 
-use airegistry_kernel::error::{ApiResult, AppError};
+use svod_kernel::error::{ApiResult, AppError};
 
 #[utoipa::path(
     get, path = "/api/v1/schema", tag = "schema",
@@ -17,7 +17,7 @@ use airegistry_kernel::error::{ApiResult, AppError};
     responses((status = 200, body = ObjectSchema), (status = 404))
 )]
 pub async fn get_schema(
-    axum::extract::State(state): axum::extract::State<airegistry_kernel::AppState>,
+    axum::extract::State(state): axum::extract::State<svod_kernel::AppState>,
 ) -> ApiResult<Json<ObjectSchema>> {
     // Схема — служба реестра: её кладёт туда продукт. Раньше бралась из
     // глобала, из-за чего в одном процессе мог жить только один продукт.

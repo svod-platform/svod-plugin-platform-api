@@ -15,8 +15,8 @@ pub mod schema;
 
 use axum::routing::get;
 
-use airegistry_kernel::AppState;
-use airegistry_kernel::plugin::{Plugin, PluginManifest};
+use svod_kernel::AppState;
+use svod_kernel::plugin::{Plugin, PluginManifest};
 
 /// Плагин платформенных эндпоинтов.
 pub struct PlatformApiPlugin;

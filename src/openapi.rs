@@ -14,6 +14,6 @@ use utoipa::OpenApi;
         crate::config::client_config,
         crate::schema::get_schema,
     ),
-    components(schemas(airegistry_kernel::domain::schema::ObjectSchema))
+    components(schemas(svod_kernel::domain::schema::ObjectSchema))
 )]
 pub struct PluginApi;
