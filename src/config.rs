@@ -50,7 +50,12 @@ pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> 
     Json(ClientConfig {
         link_check: svod_kernel::linkcheck::enabled(&state),
         demo: state.demo_data(),
-        version: env!("CARGO_PKG_VERSION").to_string(),
+        // Версия ПРОДУКТА, а не этого плагина: их легко перепутать, и тогда
+        // интерфейс показывает версию платформы вместо версии приложения.
+        version: state
+            .get::<svod_kernel::product::ProductInfo>()
+            .map(|p| p.version.to_string())
+            .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string()),
         instructions_url: or(&s.instructions_url, DEFAULT_INSTRUCTIONS_URL),
         support_email: or(&s.support_email, DEFAULT_SUPPORT_EMAIL),
         support_phone: s.support_phone.trim().to_string(),
