@@ -9,7 +9,7 @@ edition = "2024"
 # схема полей объекта и поток live-обновлений. Раньше лежали в оболочке продукта
 # (`src/api`), из-за чего оболочка знала про продуктовые вещи.
 [dependencies]
-svod-kernel = { path = "../../kernel", version = "0.1" }
+svod-kernel = { git = "https://github.com/hse-smartmlops/svod-kernel", branch = "main", version = "0.1" }
 # /config показывает название установки и флаги — из эффективных настроек.
 axum = "0.8"
 futures-core = "0.3"
