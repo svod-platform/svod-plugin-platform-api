@@ -28,8 +28,17 @@ pub struct ClientConfig {
     pub plugins: Vec<String>,
 }
 
-const DEFAULT_INSTRUCTIONS_URL: &str = "https://disk.360.yandex.ru/d/VXVmLni4PJvEZw";
-const DEFAULT_SUPPORT_EMAIL: &str = "sraskutin@hse.ru";
+// Ссылку на инструкции и почту поддержки платформа за продукт не придумывает.
+// Раньше здесь стояли значения Реестра, и поднятый на той же платформе
+// Репозиторий отправлял своих пользователей на чужой диск и к чужому человеку.
+// Если продукт хочет запасное значение до того, как настройки заполнят через
+// администрирование, он задаёт его переменной окружения.
+
+/// Запасное значение из окружения. Пусто — значит нечего показывать, и клиент
+/// покажет пункт недоступным вместо ссылки в никуда.
+fn env_default(name: &str) -> String {
+    svod_kernel::config::str_var(name).unwrap_or_default()
+}
 
 /// Клиентские настройки (публично, без секретов).
 #[utoipa::path(
@@ -56,8 +65,8 @@ pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> 
             .get::<svod_kernel::product::ProductInfo>()
             .map(|p| p.version.to_string())
             .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string()),
-        instructions_url: or(&s.instructions_url, DEFAULT_INSTRUCTIONS_URL),
-        support_email: or(&s.support_email, DEFAULT_SUPPORT_EMAIL),
+        instructions_url: or(&s.instructions_url, &env_default("INSTRUCTIONS_URL")),
+        support_email: or(&s.support_email, &env_default("SUPPORT_EMAIL")),
         support_phone: s.support_phone.trim().to_string(),
         support_ext: s.support_ext.trim().to_string(),
         plugins: state.enabled_plugins(),
