@@ -26,7 +26,7 @@ impl Plugin for PlatformApiPlugin {
         PluginManifest {
             id: "platform-api",
             version: env!("CARGO_PKG_VERSION"),
-            kernel: ">=0.1, <0.2",
+            kernel: ">=0.2, <0.3",
             name: "Платформенные эндпоинты",
             deps: &[],
             default_enabled: true,
