@@ -75,7 +75,7 @@ mod tests {
     /// авторизованному всё подряд, включая пути и идентификаторы задач из
     /// проектов, которых он не видит.
     #[test]
-    fn личное_событие_чужому_не_уходит() {
+    fn private_event_is_hidden_from_other_users() {
         let e = ev(&["badlord", "doster"]);
         assert!(addressed_to(&e, "badlord"), "адресату — уходит");
         assert!(addressed_to(&e, "doster"), "второму адресату тоже");
@@ -85,7 +85,7 @@ mod tests {
     /// Общие события («что-то изменилось») по-прежнему видят все: на них
     /// держатся живые обновления интерфейса.
     #[test]
-    fn общее_событие_видят_все() {
+    fn public_event_is_visible_to_everyone() {
         let e = ev(&[]);
         assert!(addressed_to(&e, "badlord"));
         assert!(addressed_to(&e, "кто-угодно"));
