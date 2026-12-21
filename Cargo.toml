@@ -1,6 +1,6 @@
 [package]
 name = "svod-plugin-platform-api"
-version = "0.3.0"
+version = "0.4.0"
 # Версионируется независимо от продукта: совместимость с ядром и другими
 # плагинами объявлена в паспорте (`PluginManifest`) и проверяется на старте.
 edition = "2024"
@@ -9,12 +9,12 @@ edition = "2024"
 # схема полей объекта и поток live-обновлений. Раньше лежали в оболочке продукта
 # (`src/api`), из-за чего оболочка знала про продуктовые вещи.
 [dependencies]
-svod-kernel = { version = "0.3", registry = "hse-t1-fkn" }
+svod-kernel = { version = "0.4", registry = "hse-t1-fkn" }
 # /config показывает название установки и флаги — из эффективных настроек.
 axum = "0.8"
 futures-core = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio-stream = { version = "0.1", features = ["sync"] }
-utoipa = { version = "6", features = ["axum_extras", "uuid", "chrono"] }
+utoipa = { version = "6", features = ["axum_extras", "uuid"] }
 tracing = "0.1"
