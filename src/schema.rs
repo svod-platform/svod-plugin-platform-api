@@ -1,8 +1,5 @@
-//! Схема объекта продукта — ПЛАТФОРМЕННЫЙ эндпоинт.
-//!
-//! Раньше жил в плагине каталога, из-за чего у продукта без каталога (Репозиторий)
-//! отдавал 404, хотя схему регистрирует любой продукт. Схема — дело платформы,
-//! поэтому эндпоинт в оболочке.
+//! The application registers the schema. The `/schema` route is available even without the catalog
+//! module.
 use axum::Json;
 
 use svod_kernel::domain::schema::ObjectSchema;
@@ -11,16 +8,13 @@ use svod_kernel::error::{ApiResult, AppError};
 
 #[utoipa::path(
     get, path = "/api/v1/schema", tag = "schema",
-    description = "Схема полей объекта продукта: типы объектов и дескрипторы полей \
-                   версии (имя/тип/группа/обязательность/переводимость/метки). Фронт \
-                   строит по ней форму карточки.",
+    description = "Object types and field descriptors for version forms: names, types, groups, required fields, translation rules and labels.",
     responses((status = 200, body = ObjectSchema), (status = 404))
 )]
 pub async fn get_schema(
     axum::extract::State(state): axum::extract::State<svod_kernel::AppState>,
 ) -> ApiResult<Json<ObjectSchema>> {
-    // Схема — служба реестра: её кладёт туда продукт. Раньше бралась из
-    // глобала, из-за чего в одном процессе мог жить только один продукт.
+    // Read the schema from the current application's registry.
     state
         .get::<ObjectSchema>()
         .map(|s| Json((*s).clone()))

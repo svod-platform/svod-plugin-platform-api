@@ -1,15 +1,9 @@
-//! Плагин «Платформенные эндпоинты».
+//! Platform Endpoints plugin.
 //!
-//! Три вещи, которые нужны интерфейсу ЛЮБОГО продукта:
-//! - `/config` — что включено и как называется установка (по нему SPA строит меню);
-//! - `/schema` — описание полей объекта продукта (по нему строится форма);
-//! - `/events` — поток live-обновлений (SSE).
-//!
-//! Раньше они лежали в оболочке продукта (`src/api`), и второй продукт зависел
-//! от чужой оболочки. Теперь это обычный плагин: включён всегда, но границу
-//! видно.
+//! Shared product routes:
+//! - `/config` — what is enabled and the installation name (the SPA uses it to build the menu);
+//! - `/schema` — the product object field definitions (used to build the form).
 pub mod config;
-pub mod events;
 pub mod openapi;
 pub mod schema;
 
@@ -18,7 +12,7 @@ use axum::routing::get;
 use svod_kernel::AppState;
 use svod_kernel::plugin::{Plugin, PluginManifest};
 
-/// Плагин платформенных эндпоинтов.
+/// Platform Endpoints plugin.
 pub struct PlatformApiPlugin;
 
 impl Plugin for PlatformApiPlugin {
@@ -27,12 +21,12 @@ impl Plugin for PlatformApiPlugin {
             id: "platform-api",
             version: env!("CARGO_PKG_VERSION"),
             kernel: "0.4",
-            name: "Платформенные эндпоинты",
+            name: "Platform endpoints",
             deps: &[],
             default_enabled: true,
             requires: &[],
             provides: &[],
-            features: &["config", "schema", "events"],
+            features: &["config", "schema"],
         }
     }
 
@@ -44,6 +38,5 @@ impl Plugin for PlatformApiPlugin {
         axum::Router::new()
             .route("/config", get(config::client_config))
             .route("/schema", get(schema::get_schema))
-            .route("/events", get(events::events_stream))
     }
 }

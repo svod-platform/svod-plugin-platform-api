@@ -1,11 +1,6 @@
 # svod-plugin-platform-api
 
-Реализация за портом платформы. Совместимость с ядром объявлена в паспорте
-(`PluginManifest`) и проверяется на старте, а не в проде.
+Implemented behind the platform port. Kernel compatibility is declared in the manifest
+(`PluginManifest`) and checked at startup, not in production.
 
-Часть платформы **«Свод»**, на которой собираются продукты НИУ ВШЭ: реестр
-ИИ-сервисов (`airegistry`) и Репозиторий исследовательских данных (`hserepo`).
-
-Крейт версионируется независимо; продукт подключает его сабмодулем и сводит все
-ссылки на ядро к одной копии через `[patch]` — иначе типы из разных копий ядра
-не совпадут.
+Place this crate next to `svod-kernel` in `svod/`. All modules must use the same copy of the kernel.

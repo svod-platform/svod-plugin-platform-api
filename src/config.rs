@@ -1,52 +1,49 @@
-//! Публичная клиентская конфигурация: фиче-флаги + настройки отображения (без секретов).
+//! Public client configuration: feature flags and display settings (no secrets).
 use axum::Json;
 use axum::extract::State;
 use serde::Serialize;
 
 use svod_kernel::AppState;
 
-/// Публичные значения для фронта (флаги + редактируемые в админке ссылка/контакты).
+/// Public values for the frontend (flags and admin-editable link/contact details).
 #[derive(Serialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ClientConfig {
-    /// Включена ли проверка доступности ссылок (кнопка «Проверить ссылки»).
+    /// Whether link availability checks are enabled (the “Check links” button).
     pub link_check: bool,
-    /// Демо-режим: есть демо-аккаунты (показывать кнопки демо-входа). В проде false.
+    /// Demo mode: demo accounts are available (show demo login buttons). False in production.
     pub demo: bool,
-    /// Версия платформы (из Cargo) — показывается в админке.
+    /// Platform version (from Cargo), shown in the admin UI.
     pub version: String,
-    /// Ссылка на инструкции (footer + страница помощи).
+    /// Link to instructions (footer and help page).
     pub instructions_url: String,
-    /// Почта поддержки (страница помощи).
+    /// Support email (help page).
     pub support_email: String,
-    /// Телефон поддержки (пусто — не показывать).
+    /// Support phone number (empty means do not show).
     pub support_phone: String,
-    /// Внутренний телефон поддержки (пусто — не показывать).
+    /// Internal support phone number (empty means do not show).
     pub support_ext: String,
-    /// Идентификаторы включённых плагинов платформы. Фронт регистрирует
-    /// маршруты/меню только для перечисленных (выключенные разделы скрыты).
+    /// Identifiers of enabled platform plugins. The frontend registers routes and menus only for
+    /// those listed (disabled sections are hidden).
     pub plugins: Vec<String>,
 }
 
-// Ссылку на инструкции и почту поддержки платформа за продукт не придумывает.
-// Раньше здесь стояли значения Реестра, и поднятый на той же платформе
-// Репозиторий отправлял своих пользователей на чужой диск и к чужому человеку.
-// Если продукт хочет запасное значение до того, как настройки заполнят через
-// администрирование, он задаёт его переменной окружения.
+// Before initial configuration, the instructions URL and support email can be set through
+// environment variables. There are no shared defaults.
 
-/// Запасное значение из окружения. Пусто — значит нечего показывать, и клиент
-/// покажет пункт недоступным вместо ссылки в никуда.
+/// Fallback value from the environment. Empty means there is nothing to show; the client displays
+/// the item as unavailable instead of a dead link.
 fn env_default(name: &str) -> String {
     svod_kernel::config::str_var(name).unwrap_or_default()
 }
 
-/// Клиентские настройки (публично, без секретов).
+/// Client settings (public, no secrets).
 #[utoipa::path(
     get, path = "/api/v1/config", tag = "setup",
-    responses((status = 200, body = ClientConfig, description = "Клиентские настройки/фиче-флаги"))
+    responses((status = 200, body = ClientConfig, description = "Client settings/feature flags"))
 )]
 pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> {
-    // Настройки — из снимка в реестре, а не вызовом в чужой плагин.
+    // Settings come from the registry snapshot, not from a call to another plugin.
     let s = svod_kernel::settings_snapshot::current(&state);
     let or = |v: &str, d: &str| {
         let t = v.trim();
@@ -59,8 +56,8 @@ pub async fn client_config(State(state): State<AppState>) -> Json<ClientConfig> 
     Json(ClientConfig {
         link_check: svod_kernel::linkcheck::enabled(&state),
         demo: state.demo_data(),
-        // Версия ПРОДУКТА, а не этого плагина: их легко перепутать, и тогда
-        // интерфейс показывает версию платформы вместо версии приложения.
+        // The PRODUCT version, not this plugin's version: it's easy to confuse them, causing the UI
+        // to show the platform version instead of the application's version.
         version: state
             .get::<svod_kernel::product::ProductInfo>()
             .map(|p| p.version.to_string())
