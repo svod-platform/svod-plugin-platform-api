@@ -1,6 +1,6 @@
 # svod-plugin-platform-api
 
-Реализация за портом платформы. Совместимость с ядром объявлена в паспорте
-(`PluginManifest`) и проверяется на старте, а не в проде.
+Implemented behind the platform port. Kernel compatibility is declared in the manifest
+(`PluginManifest`) and checked at startup, not in production.
 
-Для локальной сборки разместите `svod-kernel` рядом с этим репозиторием. Все модули приложения должны использовать одну копию ядра.
+Place this crate next to `svod-kernel` in `svod/`. All modules must use the same copy of the kernel.

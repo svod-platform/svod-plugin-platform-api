@@ -1,15 +1,13 @@
-//! Описание поверхности платформенных эндпоинтов.
+//! Description of the platform endpoints surface.
 use utoipa::OpenApi;
 
 #[derive(OpenApi)]
 #[openapi(
-    // Раздел спеки описывает тот, чьи это маршруты: хост не должен знать
-    // названия чужих разделов.
+    // A spec section describes whose routes they are; the host should not need to know the names of
+    // other sections.
     tags(
-        (name = "schema", description = "Схема полей объекта продукта (для динамической формы)"),
+        (name = "schema", description = "Product object field schema (for the dynamic form)"),
     ),
-    // Поток live-обновлений (SSE) в спеку не входит: у него нет тела ответа,
-    // описываемого схемой, — как и раньше в оболочке.
     paths(
         crate::config::client_config,
         crate::schema::get_schema,
